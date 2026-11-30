@@ -9,268 +9,930 @@
   <title>中国式援助的知行合一 · 新时代国际援助中的中国身影</title>
   <link rel="stylesheet" href="site-navigation.css">
   <style>
+    /* ===================================================================
+       1. 设计令牌
+       =================================================================== */
     :root {
-      color-scheme: light;
-      --canvas: #f4f3ef;
-      --surface: #ffffff;
-      --ink: #111214;
-      --body: #3a3b36;
-      --muted: #6c6b64;
-      --line: #d9d5ca;
-      --line-soft: #e7e4da;
-      --rule: #111214;
-      --accent: #17457f;
-      --accent-soft: #e6ecf4;
-      --cta: #c8102e;
-      --cta-hover: #a50d26;
+      color-scheme: dark;
+
+      /* 底色：深炭黑偏藏蓝 */
+      --canvas: #0a0e16;
+      --canvas-deep: #080c12;
+
+      /* 文字 */
+      --ink: #f3f6fa;
+      --body: rgba(226, 233, 244, .78);
+      --muted: rgba(203, 214, 231, .52);
+
+      /* 描边 */
+      --line: rgba(255, 255, 255, .10);
+      --line-soft: rgba(255, 255, 255, .07);
+      --rule: rgba(255, 255, 255, .14);
+
+      /* 辅助冷蓝（占比很低） */
+      --accent: #8fb2dd;
+      --accent-soft: rgba(143, 178, 221, .14);
+
+      /* 强调：低饱和砖红 */
+      --cta: #c05b52;
+      --cta-hover: #d0726a;
+      --cta-text: #e2a49e;
+
+      /* 玻璃拟态 */
+      --glass: rgba(255, 255, 255, .055);
+      --glass-line: rgba(255, 255, 255, .11);
+      --glass-line-hi: rgba(255, 255, 255, .26);
+      --blur: blur(11px) saturate(118%);
+
+      /* 圆角（统一中等圆角） */
+      --radius: 18px;
+      --radius-sm: 12px;
+
+      /* 阴影：柔和弥散，光源统一来自上方 */
+      --shadow: 0 26px 64px -34px rgba(0, 0, 0, .92), 0 2px 12px -6px rgba(0, 0, 0, .55);
+      --shadow-hover: 0 40px 84px -38px rgba(0, 0, 0, .96), 0 3px 16px -8px rgba(0, 0, 0, .65);
+
+      --ease: cubic-bezier(.22, .61, .36, 1);
+
       --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
       --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
       --wrap: 1180px;
       --gap: clamp(20px, 4vw, 48px);
     }
+
+    /* ===================================================================
+       2. 基础
+       =================================================================== */
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--canvas-deep);
+    }
+
     body {
-      margin: 0; background: var(--canvas); color: var(--body);
+      margin: 0;
+      background: transparent;
+      color: var(--body);
       font: 1rem/1.78 var(--sans);
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
-    h1, h2, h3, h4 { color: var(--ink); font-weight: 700; margin: 0; letter-spacing: -.015em; }
+
+    /* 极淡的红/蓝渐变光晕作为氛围底（固定，不参与滚动） */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(820px 560px at 82% -8%, rgba(196, 92, 82, .16), transparent 64%),
+        radial-gradient(760px 560px at 6% 0%, rgba(86, 126, 190, .17), transparent 62%),
+        radial-gradient(1100px 720px at 50% 106%, rgba(86, 126, 190, .10), transparent 68%),
+        linear-gradient(180deg, #0b1018 0%, #080c12 100%);
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--ink);
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -.015em;
+    }
+
     p { margin: 0; }
+
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
     button, input, textarea, select { font: inherit; color: inherit; }
+
     img { display: block; max-width: 100%; height: auto; }
+
     [hidden] { display: none !important; }
-    .wrap { width: min(var(--wrap), 100% - var(--gap) * 2); margin-inline: auto; }
+
+    .wrap {
+      width: min(var(--wrap), 100% - var(--gap) * 2);
+      margin-inline: auto;
+    }
+
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
     }
+
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
     .skip {
       position: absolute; left: -9999px; top: 0; z-index: 50;
-      background: var(--ink); color: #fff; padding: 10px 16px; font-size: .875rem;
+      background: #131a27; color: #fff; padding: 10px 16px;
+      font-size: .875rem;
+      border: 1px solid var(--glass-line);
+      border-radius: 0 0 var(--radius-sm) 0;
     }
-    .skip:focus { left: 8px; top: 8px; }
+    .skip:focus { left: 0; top: 0; }
+
     main[id] { scroll-margin-top: var(--project-nav-height); }
+
+    /* ===================================================================
+       3. 滚动淡入（克制：仅淡入 + 轻微上移）
+       =================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .85s var(--ease), transform .85s var(--ease);
+    }
+    .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===================================================================
+       4. 按钮
+       =================================================================== */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 44px; padding: 0 20px;
-      border: 1px solid var(--line-soft); border-radius: 0;
-      background: var(--surface); color: var(--ink);
+      min-height: 46px; padding: 0 24px;
+      border: 1px solid var(--glass-line);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, .05);
+      color: var(--ink);
       font-size: .9375rem; font-weight: 500; line-height: 1.3;
-      cursor: pointer; transition: background-color .18s ease, border-color .18s ease, transform .12s ease;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      transition:
+        background-color .32s var(--ease),
+        border-color .32s var(--ease),
+        transform .32s var(--ease),
+        box-shadow .32s var(--ease);
     }
-    .btn:hover { border-color: var(--ink); text-decoration: none; }
-    .btn:active { transform: translateY(1px); }
-    .btn.primary { background: var(--cta); border-color: var(--cta); color: #fff; }
-    .btn.primary:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
+    .btn:hover {
+      border-color: var(--glass-line-hi);
+      background: rgba(255, 255, 255, .09);
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+    .btn:active { transform: translateY(0); }
 
-    /* 首页：色块海报，硬边分隔 */
+    .btn.primary {
+      background: linear-gradient(180deg, rgba(198, 107, 98, .95), rgba(168, 78, 70, .95));
+      border-color: rgba(255, 255, 255, .16);
+      color: #fff;
+      box-shadow: 0 18px 38px -22px rgba(192, 91, 82, .85);
+    }
+    .btn.primary:hover {
+      background: linear-gradient(180deg, rgba(212, 124, 114, .98), rgba(182, 92, 83, .98));
+    }
+
+    /* ===================================================================
+       5. 首页
+       =================================================================== */
     .cover {
-      background: var(--canvas);
       min-height: calc(100dvh - var(--project-nav-height));
       display: flex; flex-direction: column;
+      padding-bottom: 8px;
     }
-    .cover .inner { width: min(var(--wrap), 100% - var(--gap) * 2); margin-inline: auto; }
+    .cover .inner {
+      width: min(var(--wrap), 100% - var(--gap) * 2);
+      margin-inline: auto;
+    }
+
     .cover-top {
-      padding-block: clamp(26px, 4.4vw, 56px) clamp(22px, 3.4vw, 40px);
-      border-bottom: 4px solid var(--rule);
+      padding-block: clamp(46px, 7vw, 96px) clamp(30px, 4.4vw, 56px);
     }
+
     .eyebrow {
-      display: flex; align-items: center; gap: 12px; margin: 0 0 20px;
-      font-size: .75rem; letter-spacing: .16em; color: var(--cta);
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 24px;
+      padding: 7px 14px;
+      border: 1px solid rgba(192, 91, 82, .34);
+      border-radius: var(--radius-sm);
+      background: rgba(192, 91, 82, .10);
+      color: var(--cta-text);
+      font-size: .75rem;
+      letter-spacing: .12em;
+      line-height: 1.5;
     }
-    .eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--cta); }
+    .eyebrow::before {
+      content: "";
+      width: 6px; height: 6px; flex: none;
+      border-radius: 50%;
+      background: var(--cta);
+      box-shadow: 0 0 10px rgba(192, 91, 82, .75);
+    }
+
     .cover h1 {
-      margin: 0; color: var(--ink);
-      font-size: clamp(2.3rem, 5.2vw, 4rem);
-      line-height: 1.03; letter-spacing: -.03em; font-weight: 800;
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(2.4rem, 5.4vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      font-weight: 800;
     }
-    .cover .lede { margin-top: 16px; max-width: 34em; font-size: 1rem; line-height: 1.85; color: var(--body); }
+
+    @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+      .cover h1 {
+        background: linear-gradient(168deg, #ffffff 10%, #b6c6da 96%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    }
+
+    .cover .lede {
+      margin-top: 20px;
+      max-width: 34em;
+      font-size: 1.0313rem;
+      line-height: 1.9;
+      color: var(--body);
+    }
 
     .cover-grid {
-      position: relative; flex: 1;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-      background: var(--rule);
-      border-bottom: 4px solid var(--rule);
+      position: relative;
+      flex: 1;
+      width: min(var(--wrap), 100% - var(--gap) * 2);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(16px, 2.4vw, 28px);
+      padding-block: 10px clamp(24px, 3.4vw, 40px);
     }
+
     .panel {
-      position: relative; display: flex; flex-direction: column;
-      padding: clamp(24px, 3.2vw, 44px) clamp(22px, 3vw, 40px);
-      color: #fff; text-decoration: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(26px, 3.4vw, 46px) clamp(24px, 3.2vw, 42px);
+      border-radius: var(--radius);
+      border: 1px solid var(--glass-line);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      color: #fff;
+      text-decoration: none;
+      transition:
+        transform .5s var(--ease),
+        border-color .5s var(--ease),
+        box-shadow .5s var(--ease);
     }
-    .panel--blue { background: #17457f; }
-    .panel--red { background: #c8102e; }
-    .panel:hover { filter: brightness(1.08); text-decoration: none; }
-    .panel:focus-visible { outline: 3px solid #fff; outline-offset: -8px; }
-    .panel-top { display: flex; align-items: baseline; gap: 14px; font-family: var(--mono); }
-    .panel-n { font-size: .8125rem; opacity: .82; }
-    .panel-k { font-family: var(--sans); font-size: 1.75rem; font-weight: 700; letter-spacing: .12em; }
-    .panel h2 { margin-top: clamp(18px, 2.6vw, 32px); }
+
+    .panel--blue {
+      background:
+        radial-gradient(120% 88% at 14% 0%, rgba(104, 148, 208, .22), transparent 62%),
+        rgba(255, 255, 255, .055);
+    }
+    .panel--red {
+      background:
+        radial-gradient(120% 88% at 86% 0%, rgba(196, 92, 82, .24), transparent 62%),
+        rgba(255, 255, 255, .055);
+    }
+
+    .panel:hover {
+      text-decoration: none;
+      transform: translateY(-6px);
+      border-color: var(--glass-line-hi);
+      box-shadow: var(--shadow-hover);
+    }
+    .panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .panel-top {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .panel-n { font-size: .8125rem; letter-spacing: .06em; }
+    .panel-k {
+      font-family: var(--sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: var(--cta-text);
+    }
+
+    .panel h2 {
+      margin-top: clamp(16px, 2.4vw, 30px);
+      color: #fff;
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      line-height: 1.06;
+      letter-spacing: -.02em;
+    }
+
+    .panel p {
+      margin-top: 16px;
+      max-width: 34em;
+      font-size: .9375rem;
+      line-height: 1.85;
+      color: rgba(255, 255, 255, .74);
+    }
+
     .panel-foot { margin-top: auto; }
-    .panel h2 { color: #fff; font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -.02em; }
-    .panel p { margin-top: 18px; max-width: 34em; font-size: .9375rem; line-height: 1.8; color: rgba(255, 255, 255, .88); }
+
     .panel-go {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin-top: auto; padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, .45);
-      font-size: .8125rem; letter-spacing: .14em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, .14);
+      font-size: .8125rem;
+      letter-spacing: .14em;
+      color: rgba(255, 255, 255, .66);
     }
-    .panel-go::after { content: "\2192"; font-family: var(--mono); letter-spacing: 0; }
+    .panel-go::after {
+      content: "\2192";
+      font-family: var(--mono);
+      letter-spacing: 0;
+      color: var(--cta-text);
+      transition: transform .4s var(--ease);
+    }
+    .panel:hover .panel-go::after { transform: translateX(5px); }
 
     .clasp {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
-      width: 64px; height: 64px; border-radius: 50%;
-      background: var(--ink); border: 4px solid var(--canvas);
-      display: grid; place-items: center;
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(14, 20, 31, .74);
+      border: 1px solid rgba(255, 255, 255, .16);
+      -webkit-backdrop-filter: blur(14px) saturate(120%);
+      backdrop-filter: blur(14px) saturate(120%);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .95);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
     }
-    .clasp i { position: absolute; width: 20px; height: 20px; border: 2px solid var(--canvas); border-radius: 50%; }
+    .clasp i {
+      position: absolute;
+      width: 21px; height: 21px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 50%;
+    }
     .clasp i:first-child { transform: translateX(-6px); }
     .clasp i:last-child { transform: translateX(6px); }
 
-    .cover-foot { padding-block: 14px 16px; font-size: .75rem; color: var(--muted); }
-    .cover-foot .inner { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+    .cover-foot {
+      padding-block: 10px 22px;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .cover-foot .inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px 24px;
+      flex-wrap: wrap;
+    }
 
-    /* 视图通用 */
-    .view { padding-block: clamp(30px, 4vw, 48px) clamp(48px, 6vw, 80px); }
+    /* ===================================================================
+       6. 视图通用
+       =================================================================== */
+    .view {
+      padding-block: clamp(36px, 5vw, 64px) clamp(56px, 7vw, 96px);
+    }
     .view-cover { padding-block: 0; }
+
     .back {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: .875rem; color: var(--muted); margin-bottom: clamp(22px, 3vw, 34px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: .875rem;
+      color: var(--muted);
+      margin-bottom: clamp(22px, 3vw, 34px);
+      transition: color .3s var(--ease);
     }
-    .back::before { content: "←"; font-family: var(--mono); }
+    .back::before {
+      content: "\2190";
+      font-family: var(--mono);
+      transition: transform .3s var(--ease);
+    }
     .back:hover { color: var(--ink); text-decoration: none; }
-    .view-head h1 { font-size: clamp(1.85rem, 3.4vw, 2.6rem); line-height: 1.25; }
-    .view-lede { margin-top: 14px; max-width: 36em; font-size: 1.0313rem; line-height: 1.95; }
+    .back:hover::before { transform: translateX(-3px); }
 
-    /* 理念：三联 */
-    .triptych {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: clamp(20px, 3vw, 38px); margin-top: clamp(30px, 4vw, 48px);
+    .view-head h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.24;
     }
-    .concept { border-top: 2px solid var(--ink); padding-top: 16px; display: flex; flex-direction: column; }
-    .concept .idx { font-family: var(--mono); font-size: .75rem; color: var(--accent); letter-spacing: .04em; }
-    .concept figure { margin: 14px 0 0; }
-    .concept figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #e7e9e3; }
-    .concept figcaption { margin-top: 8px; font-size: .6875rem; color: var(--muted); line-height: 1.65; }
-    .concept h2 { margin-top: 14px; font-size: 1.1875rem; line-height: 1.45; }
-    .concept p { margin-top: 10px; font-size: .9375rem; line-height: 1.95; }
-    .concept .link { display: inline-block; margin-top: auto; padding-top: 14px; font-size: .8125rem; }
-    .concept .link::after { content: " →"; font-family: var(--mono); }
 
-    /* 实践：工具条 */
+    .view-lede {
+      margin-top: 16px;
+      max-width: 36em;
+      font-size: 1.0313rem;
+      line-height: 1.95;
+      color: var(--body);
+    }
+
+    /* ===================================================================
+       7. 理念：三联卡片
+       =================================================================== */
+    .triptych {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(18px, 2.6vw, 30px);
+      margin-top: clamp(30px, 4vw, 48px);
+    }
+
+    .concept {
+      display: flex;
+      flex-direction: column;
+      padding: clamp(18px, 2.2vw, 26px);
+      border-radius: var(--radius);
+      background: var(--glass);
+      border: 1px solid var(--glass-line);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      transition:
+        transform .5s var(--ease),
+        border-color .5s var(--ease),
+        box-shadow .5s var(--ease);
+    }
+    .concept:hover {
+      transform: translateY(-5px);
+      border-color: var(--glass-line-hi);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .concept .idx {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--cta-text);
+      letter-spacing: .1em;
+    }
+
+    .concept figure { margin: 16px 0 0; }
+
+    .concept figure img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .concept figcaption {
+      margin-top: 10px;
+      font-size: .6875rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .concept h2 {
+      margin-top: 16px;
+      font-size: 1.1875rem;
+      line-height: 1.45;
+    }
+
+    .concept p {
+      margin-top: 10px;
+      font-size: .9375rem;
+      line-height: 1.95;
+      color: var(--body);
+    }
+
+    .concept .link {
+      display: inline-block;
+      margin-top: auto;
+      padding-top: 16px;
+      font-size: .8125rem;
+      color: var(--cta-text);
+      transition: color .3s var(--ease);
+    }
+    .concept .link::after {
+      content: " \2192";
+      font-family: var(--mono);
+      display: inline-block;
+      transition: transform .3s var(--ease);
+    }
+    .concept .link:hover { color: #f2bcb6; text-decoration: none; }
+    .concept .link:hover::after { transform: translateX(3px); }
+
+    /* ===================================================================
+       8. 实践：工具条
+       =================================================================== */
     .case-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
-      flex-wrap: wrap; padding-block: 4px 18px; border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      flex-wrap: wrap;
+      padding-block: 4px 20px;
+      border-bottom: 1px solid var(--line-soft);
     }
     .case-bar .back { margin: 0; }
-    .case-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .case-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
     .case-tabs a {
-      padding: 8px 14px; border: 1px solid var(--line);
-      font-size: .8125rem; color: var(--body); background: var(--surface);
+      padding: 8px 16px;
+      border: 1px solid var(--glass-line);
+      border-radius: var(--radius-sm);
+      font-size: .8125rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .04);
+      transition:
+        color .32s var(--ease),
+        border-color .32s var(--ease),
+        background-color .32s var(--ease),
+        transform .32s var(--ease);
     }
-    .case-tabs a:hover { border-color: var(--ink); text-decoration: none; }
-    .case-tabs a[aria-current="page"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-    .case-count { font-family: var(--mono); font-size: .8125rem; color: var(--muted); }
+    .case-tabs a:hover {
+      color: var(--ink);
+      border-color: var(--glass-line-hi);
+      background: rgba(255, 255, 255, .08);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .case-tabs a[aria-current="page"] {
+      border-color: rgba(196, 92, 82, .48);
+      background: rgba(196, 92, 82, .14);
+      color: var(--cta-text);
+    }
 
-    /* 实践：正文与配图 */
-    .case-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: clamp(32px, 5vw, 64px); padding-block: clamp(28px, 4vw, 44px); }
-    .kicker { font-family: var(--mono); font-size: .8125rem; color: var(--accent); letter-spacing: .04em; }
-    .case-text h1 { margin-top: 12px; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.22; }
-    .case-sub { margin-top: 12px; font-size: .9375rem; color: var(--muted); }
-    .case-body p { margin-top: 16px; font-size: 1rem; line-height: 1.95; }
+    .case-count {
+      font-family: var(--mono);
+      font-size: .8125rem;
+      color: var(--muted);
+      letter-spacing: .06em;
+    }
+
+    /* ===================================================================
+       9. 实践：图文卡片
+       =================================================================== */
+    .case-grid {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap: clamp(28px, 4vw, 56px);
+      margin-top: clamp(24px, 3vw, 36px);
+      padding: clamp(24px, 3.4vw, 48px);
+      border-radius: calc(var(--radius) + 4px);
+      background: var(--glass);
+      border: 1px solid var(--glass-line);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      box-shadow: var(--shadow);
+      transition: border-color .5s var(--ease), box-shadow .5s var(--ease);
+    }
+    .case-grid:hover {
+      border-color: var(--glass-line-hi);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: .8125rem;
+      color: var(--cta-text);
+      letter-spacing: .08em;
+    }
+
+    .case-text h1 {
+      margin-top: 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      line-height: 1.22;
+    }
+
+    .case-sub {
+      margin-top: 12px;
+      font-size: .9375rem;
+      color: var(--muted);
+    }
+
+    .case-body p {
+      margin-top: 16px;
+      font-size: 1rem;
+      line-height: 1.95;
+      color: var(--body);
+    }
+
     .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
-      margin-top: 28px; background: var(--line); border-block: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 28px;
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
     }
-    .stat { background: var(--canvas); padding: 16px 14px 16px 0; }
-    .stat + .stat { padding-left: 14px; }
-    .stat .v { font-family: var(--mono); font-size: clamp(1.25rem, 2.2vw, 1.6rem); color: var(--ink); letter-spacing: -.03em; }
-    .stat .v small { font-family: var(--sans); font-size: .75rem; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
-    .stat .l { margin-top: 4px; font-size: .75rem; color: var(--muted); line-height: 1.6; }
-    .timeline { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
-    .timeline li { display: grid; grid-template-columns: 62px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); font-size: .9375rem; line-height: 1.8; }
-    .timeline .y { font-family: var(--mono); font-size: .8125rem; color: var(--accent); padding-top: 3px; }
-    .reaction { margin-top: 30px; padding: 18px 20px; background: var(--surface); border-left: 2px solid var(--accent); }
-    .reaction h2 { font-size: .75rem; letter-spacing: .12em; color: var(--accent); margin-bottom: 8px; }
-    .reaction p { font-size: .9375rem; line-height: 1.9; }
-    blockquote { margin: 28px 0 0; padding-left: 20px; border-left: 2px solid var(--line); }
-    blockquote p { font-size: 1.125rem; line-height: 1.85; color: var(--ink); }
-    blockquote cite { display: block; margin-top: 8px; font-style: normal; font-size: .8125rem; color: var(--muted); }
-    .sources { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
-    .sources h2 { font-size: .75rem; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; }
-    .sources ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    .sources li { font-size: .8125rem; line-height: 1.75; color: var(--muted); overflow-wrap: anywhere; }
-    .sources a { color: var(--body); text-decoration: underline; text-decoration-color: var(--line); }
-    .principle-note { margin-top: 22px; font-size: .875rem; line-height: 1.9; color: var(--muted); }
-    .principle-note b { color: var(--body); font-weight: 600; }
+    .stat { padding: 18px 16px 18px 0; }
+    .stat + .stat {
+      padding-left: 18px;
+      border-left: 1px solid var(--line-soft);
+    }
+    .stat .v {
+      font-family: var(--mono);
+      font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+      color: var(--ink);
+      letter-spacing: -.02em;
+    }
+    .stat .v small {
+      font-family: var(--sans);
+      font-size: .75rem;
+      letter-spacing: 0;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    .stat .l {
+      margin-top: 6px;
+      font-size: .75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
 
-    .case-media { display: grid; gap: 20px; align-content: start; }
+    .timeline {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 0;
+      border-top: 1px solid var(--line-soft);
+    }
+    .timeline li {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: .9375rem;
+      line-height: 1.8;
+      color: var(--body);
+    }
+    .timeline .y {
+      font-family: var(--mono);
+      font-size: .8125rem;
+      color: var(--accent);
+      padding-top: 3px;
+    }
+
+    .reaction {
+      margin-top: 30px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(192, 91, 82, .08);
+      border: 1px solid rgba(192, 91, 82, .18);
+      border-left: 2px solid rgba(192, 91, 82, .55);
+    }
+    .reaction h2 {
+      font-size: .75rem;
+      letter-spacing: .12em;
+      color: var(--cta-text);
+      margin-bottom: 10px;
+    }
+    .reaction p {
+      font-size: .9375rem;
+      line-height: 1.9;
+      color: var(--body);
+    }
+
+    blockquote {
+      margin: 30px 0 0;
+      padding-left: 20px;
+      border-left: 2px solid rgba(192, 91, 82, .5);
+    }
+    blockquote p {
+      font-size: 1.125rem;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    blockquote cite {
+      display: block;
+      margin-top: 10px;
+      font-style: normal;
+      font-size: .8125rem;
+      color: var(--muted);
+    }
+
+    .sources {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-soft);
+    }
+    .sources h2 {
+      font-size: .75rem;
+      letter-spacing: .12em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .sources ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .sources li {
+      font-size: .8125rem;
+      line-height: 1.75;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .sources a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-color: rgba(143, 178, 221, .32);
+      text-underline-offset: 3px;
+    }
+    .sources a:hover { text-decoration-color: var(--accent); }
+
+    .principle-note {
+      margin-top: 24px;
+      font-size: .875rem;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+    .principle-note b { color: var(--ink); font-weight: 600; }
+
+    /* 图片列 */
+    .case-media {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
     .shot { margin: 0; }
-    .shot .frame { aspect-ratio: 4 / 3; overflow: hidden; background: #e7e9e3; }
-    .shot .frame img { width: 100%; height: 100%; object-fit: cover; }
-    .shot figcaption { margin-top: 8px; font-size: .75rem; color: var(--muted); line-height: 1.7; }
-    .shot .credit { display: block; margin-top: 2px; font-size: .6875rem; color: var(--muted); }
-    .shot .credit a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); }
 
-    .case-nav { display: flex; justify-content: space-between; gap: 14px; border-top: 1px solid var(--line); padding-top: 22px; margin-top: 8px; flex-wrap: wrap; }
+    .shot .frame {
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+    .shot .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .shot figcaption {
+      margin-top: 10px;
+      font-size: .75rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .shot .credit {
+      display: block;
+      margin-top: 2px;
+      font-size: .6875rem;
+      color: var(--muted);
+    }
+    .shot .credit a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, .18);
+      text-underline-offset: 3px;
+    }
+    .shot .credit a:hover { color: var(--body); }
+
+    .case-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 24px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
     .case-nav .btn { min-width: 0; }
-    .case-nav .hint { font-size: .8125rem; color: var(--muted); align-self: center; }
+    .case-nav .hint {
+      font-size: .8125rem;
+      color: var(--muted);
+    }
 
-    /* 页脚 */
-    .footer { border-top: 1px solid var(--line); padding-block: 30px 44px; }
-    .footer-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; font-size: .8125rem; color: var(--muted); line-height: 1.9; }
+    /* ===================================================================
+       10. 图片极轻微呼吸浮动（幅度小、周期长、缓动柔和）
+       =================================================================== */
+    @keyframes drift {
+      0%, 100% { transform: translateY(-3px); }
+      50%      { transform: translateY(3px); }
+    }
+
+    .concept figure img,
+    .shot .frame {
+      animation: drift 12s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .concept:nth-child(2) figure img { animation-delay: -4s; }
+    .concept:nth-child(3) figure img { animation-delay: -8s; }
+    .shot:nth-child(2) .frame { animation-delay: -6s; }
+
+    /* ===================================================================
+       11. 页脚
+       =================================================================== */
+    .footer {
+      border-top: 1px solid var(--line-soft);
+      padding-block: 34px 50px;
+      margin-top: 10px;
+    }
+    .footer-in {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px 40px;
+      font-size: .8125rem;
+      color: var(--muted);
+      line-height: 1.9;
+    }
     .footer a { color: var(--body); }
-    .credits { margin-top: 22px; font-size: .75rem; color: var(--muted); }
+    .footer a:hover { color: var(--ink); }
+
+    .credits { margin-top: 24px; font-size: .75rem; color: var(--muted); }
     .credits summary { cursor: pointer; color: var(--body); }
-    .credits ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 5px; }
+    .credits ul {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+    }
     .credits li { line-height: 1.7; }
+
+    /* ===================================================================
+       12. 响应式
+       =================================================================== */
 
     /* 短屏（投影常见 1366x768）：压缩首屏，保证两块色板完整露出 */
     @media (min-width: 1025px) and (max-height: 820px) {
-      .cover-top { padding-block: 22px 24px; }
-      .eyebrow { margin-bottom: 12px; }
+      .cover-top { padding-block: 34px 26px; }
+      .eyebrow { margin-bottom: 16px; }
       .cover h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
-      .cover .lede { margin-top: 10px; font-size: .9375rem; }
-      .panel { padding: 22px 26px; }
+      .cover .lede { margin-top: 12px; font-size: .9375rem; }
+      .panel { padding: 24px 28px; }
       .panel h2 { font-size: clamp(1.7rem, 2.8vw, 2.4rem); }
       .panel p { margin-top: 10px; font-size: .875rem; }
-      .panel-go { margin-top: 14px; padding-top: 10px; }
+      .panel-go { margin-top: 16px; padding-top: 12px; }
     }
 
     @media (max-width: 1024px) {
       .cover-grid { grid-template-columns: 1fr; }
       .clasp { display: none; }
-      .panel { min-height: 240px; }
+      .panel { min-height: 220px; }
       .case-grid { grid-template-columns: 1fr; }
       .case-media { grid-template-columns: 1fr 1fr; gap: 16px; }
     }
+
     @media (max-width: 860px) {
-      .triptych { grid-template-columns: 1fr; gap: 32px; }
-      .concept figure { aspect-ratio: 16 / 9; }
+      .triptych { grid-template-columns: 1fr; gap: 24px; }
+      .concept figure img { aspect-ratio: 16 / 9; }
     }
+
     @media (max-width: 640px) {
-      .cover-top { padding-block: 26px 24px; }
-      .eyebrow { gap: 0; font-size: .6875rem; letter-spacing: .12em; }
-      .eyebrow::before { display: none; }
+      :root { --radius: 16px; }
+
+      .cover-top { padding-block: 34px 26px; }
+      .eyebrow { font-size: .6875rem; letter-spacing: .1em; padding: 6px 12px; margin-bottom: 18px; }
       .cover h1 { font-size: 2.1rem; }
       .cover .lede { font-size: .9375rem; }
-      .panel { padding: 20px 20px 24px; min-height: 210px; }
+
+      .panel { padding: 22px 20px 24px; min-height: 200px; }
       .panel h2 { font-size: 1.8rem; }
+
       .cover-foot { font-size: .6875rem; }
+
       .case-bar { gap: 12px; }
-      .case-tabs a { padding: 7px 11px; }
+      .case-tabs a { padding: 7px 12px; }
       .case-count { display: none; }
+
+      .case-grid { padding: 20px 18px; }
+
       .stats { grid-template-columns: 1fr; }
-      .stat { padding: 12px 0; }
-      .stat + .stat { padding-left: 0; border-top: 1px solid var(--line-soft); }
+      .stat { padding: 14px 0; }
+      .stat + .stat {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--line-soft);
+      }
+
       .case-media { grid-template-columns: 1fr; }
       .case-nav .btn { flex: 1 1 45%; }
+
+      /* 移动端降低模糊与动画强度，保证流畅 */
+      .panel,
+      .concept,
+      .case-grid {
+        -webkit-backdrop-filter: blur(6px) saturate(110%);
+        backdrop-filter: blur(6px) saturate(110%);
+      }
+      .concept figure img,
+      .shot .frame { animation: none; }
+
+      .reveal {
+        transform: translateY(14px);
+        transition-duration: .6s;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      * {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -344,7 +1006,7 @@
         </div>
 
         <div class="triptych">
-          <article class="concept">
+          <article class="concept reveal">
             <p class="idx">01</p>
             <figure>
               <img src="assets/theory-community.jpg" alt="联合国大会厅内景" width="1280" height="853" loading="lazy" decoding="async">
@@ -355,7 +1017,7 @@
             <a class="link" href="#/practice/1">对应实践：案例一 疫苗</a>
           </article>
 
-          <article class="concept">
+          <article class="concept reveal">
             <p class="idx">02</p>
             <figure>
               <img src="assets/theory-partnership.jpg" alt="中非合作论坛会场外的标语墙" width="1280" height="960" loading="lazy" decoding="async">
@@ -366,7 +1028,7 @@
             <a class="link" href="#/practice/2">对应实践：案例二 杂交水稻</a>
           </article>
 
-          <article class="concept">
+          <article class="concept reveal">
             <p class="idx">03</p>
             <figure>
               <img src="assets/theory-humanity.jpg" alt="和平方舟医院船在海上航行" width="1280" height="852" loading="lazy" decoding="async">
@@ -395,7 +1057,7 @@
 
         <!-- 案例一 -->
         <article class="case-view" id="case-1">
-          <div class="case-grid">
+          <div class="case-grid reveal">
             <div class="case-text">
               <p class="kicker">案例 01 · 2020</p>
               <h1>一针疫苗，跨越重洋</h1>
@@ -454,218 +1116,5 @@
 
         <!-- 案例二 -->
         <article class="case-view" id="case-2" hidden>
-          <div class="case-grid">
-            <div class="case-text">
-              <p class="kicker">案例 02 · 2007</p>
-              <h1>稻穗印上纸币之后</h1>
-              <p class="case-sub">中国杂交水稻技术援助马达加斯加</p>
-              <div class="case-body">
-                <p>马达加斯加种植水稻的历史很长，但受种子质量、种植技术和基础设施制约，产量长期无法满足当地口粮需求。2007 年，中国援马达加斯加杂交水稻示范中心项目正式启动。</p>
-                <p>到今天，中国杂交水稻在马达加斯加累计推广面积已达 9 万公顷，平均每公顷产量约 7.5 吨，是当地常规品种的 2 至 3 倍；马达加斯加成为非洲种植杂交水稻面积最大的国家，也是第一个实现杂交水稻商业化的非洲国家。中国专家选育出 5 个适应当地环境的稻种，举办数百场技术培训，累计培训 2000 余人。育种、制种、种植、加工、销售，全产业链都留在了当地。</p>
-              </div>
-              <div class="stats">
-                <div class="stat"><p class="v">9<small>万公顷</small></p><p class="l">累计推广面积</p></div>
-                <div class="stat"><p class="v">7.5<small>吨/公顷</small></p><p class="l">平均产量</p></div>
-                <div class="stat"><p class="v">2000<small>余人</small></p><p class="l">累计接受培训</p></div>
-              </div>
-              <div class="reaction">
-                <h2>现场反响</h2>
-                <p>村民把这稻子叫“擦拉贝”，当地语意思是“最好的东西”。为表达感激，马达加斯加把中国杂交水稻的稻穗印在面额最大的 20000 阿里亚里纸币上。2023 年，马达加斯加农业部原秘书长拉库托松·菲利贝尔到长沙，第一件事就是去袁隆平墓前祭拜，带去一碗在非洲种出的杂交稻米。</p>
-              </div>
-              <div class="sources">
-                <h2>来源</h2>
-                <ul>
-                  <li>新华社《通讯丨中国杂交水稻在马达加斯加的深耕之路》（2026-10-16）</li>
-                  <li>中国农网《“禾下”相连：杂交水稻在马达加斯加生根发芽》（2025-08-24）</li>
-                </ul>
-              </div>
-              <p class="principle-note"><b>对应理念</b>：从技术援助到能力共建。以粮食安全合作落实全球发展倡议，帮受援国把“救济粮”变成“自己种的粮”，既授人以鱼，也授人以渔。</p>
-            </div>
-
-            <div class="case-media">
-              <figure class="shot">
-                <div class="frame">
-                  <img src="assets/case-rice-2.jpg" alt="马达加斯加郁郁葱葱的稻田" width="1280" height="768" loading="lazy" decoding="async">
-                </div>
-                <figcaption>马达加斯加的稻田。
-                  <span class="credit">图：ElyJean Rodin / CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File%3ARice_fields_in_Madagascar.jpg" rel="noopener">Wikimedia Commons</a></span>
-                </figcaption>
-              </figure>
-              <figure class="shot">
-                <div class="frame">
-                  <img src="assets/case-rice-1.jpg" alt="马达加斯加乡村成片的稻田与红土" width="1280" height="720" loading="lazy" decoding="async">
-                </div>
-                <figcaption>马达加斯加中部的稻田。
-                  <span class="credit">图：Maky (Alex Dunkel) / CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File%3ARice_paddies_in_Madagascar_001.jpg" rel="noopener">Wikimedia Commons</a></span>
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <div class="case-nav">
-            <a class="btn" href="#/practice/1">上一则：疫苗</a>
-            <a class="btn primary" href="#/practice/3">下一则：维和</a>
-          </div>
-        </article>
-
-        <!-- 案例三 -->
-        <article class="case-view" id="case-3" hidden>
-          <div class="case-grid">
-            <div class="case-text">
-              <p class="kicker">案例 03 · 2015</p>
-              <h1>蓝盔下的小女孩</h1>
-              <p class="case-sub">中国首次向南苏丹派遣成建制维和步兵营</p>
-              <div class="case-body">
-                <p>2015 年，中国首次向南苏丹派遣成建制维和步兵营，承担保护平民、巡逻警戒和防卫护卫等任务。在远离祖国的非洲大陆，一场突发事件让中国维和军人的形象留在了当地民众心里。</p>
-                <p>当年 5 月，营区附近的难民营发生大规模械斗，数百名难民手持棍棒、砍刀相互攻击。三连连长张勇带队员赶赴现场，组织隔离冲突人群。一名三四岁的小女孩被挤进人群中心，抱着头蹲在地上，石块不断飞过。张勇冲上前，用身体护住孩子，飞石砸在身上，右小腿被击中，鲜血直流，他始终没有退缩。冲突双方渐渐放下石块和棍棒，一名年轻女子跑上前抱起孩子，不停鞠躬致谢。</p>
-              </div>
-              <ul class="timeline">
-                <li><span class="y">2015</span><span>中国首次向南苏丹派遣成建制维和步兵营。</span></li>
-                <li><span class="y">5 月</span><span>营区附近难民营发生大规模械斗，张勇带队隔离冲突人群。</span></li>
-                <li><span class="y">现场</span><span>张勇用身体护住一名三四岁的女童，右小腿受伤。</span></li>
-              </ul>
-              <blockquote>
-                <p>“我也是一名父亲，看到这样的情景，没有多想就冲了上去。”</p>
-                <cite>张勇，中国维和步兵营三连连长</cite>
-              </blockquote>
-              <div class="sources">
-                <h2>来源</h2>
-                <ul>
-                  <li><a href="https://www.mfa.gov.cn/ziliao_674904/zt_674979/dnzt_674981/qtzt/zggcddwjw100ggs/xsd/202208/t20220824_10750777.shtml" rel="noopener">外交部：故事的核心来源</a></li>
-                  <li><a href="https://www.mod.gov.cn/gfbw/gfjy_index/xjdx/4855764.html" rel="noopener">国防部：人物第一手叙述</a></li>
-                  <li><a href="https://www.mod.gov.cn/gfbw/qwfb/4871413.html" rel="noopener">国防部：外交与维和背景</a></li>
-                  <li><a href="https://military.people.com.cn/n/2014/0925/c1011-25735660.html" rel="noopener">人民网：任务授权与派遣背景</a></li>
-                </ul>
-              </div>
-              <p class="principle-note"><b>对应理念</b>：从保护一个陌生的非洲儿童，到参与联合国维和行动。中国坚持走和平发展道路，尊重生命、维护和平，并在国际社会中承担应有责任。</p>
-            </div>
-
-            <div class="case-media">
-              <figure class="shot">
-                <div class="frame">
-                  <img src="assets/case-peace-1.jpg" alt="头戴蓝色贝雷帽的中国维和军人" width="1280" height="806" loading="lazy" decoding="async">
-                </div>
-                <figcaption>中国维和军人在刚果（金）南基伍省参加授勋仪式。
-                  <span class="credit">图：MONUSCO Photos / CC BY-SA 2.0 · <a href="https://commons.wikimedia.org/wiki/File%3AA_Chinese_peacekeeper_attends_a_medal_parade_ceremony_in_Bukavu%2C_South_Kivu_(10761340676).jpg" rel="noopener">Wikimedia Commons</a></span>
-                </figcaption>
-              </figure>
-              <figure class="shot">
-                <div class="frame">
-                  <img src="assets/case-peace-2.jpg" alt="中国维和工兵分队与当地人员在新修道路旁交谈" width="1280" height="960" loading="lazy" decoding="async">
-                </div>
-                <figcaption>中国维和工兵分队在任务区修筑道路。
-                  <span class="credit">图：Radio Okapi / CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File%3AContigent_Ingenieurs_Chinois_wrk_route_Amani.Nguba_17_07_08_008_(4324407839).jpg" rel="noopener">Wikimedia Commons</a></span>
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <div class="case-nav">
-            <a class="btn" href="#/practice/2">上一则：杂交水稻</a>
-            <a class="btn primary" href="#/">回到主界面</a>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap">
-      <div class="footer-in">
-        <p>习近平新时代中国特色社会主义思想概论 · 期末汇报<br>主题：新时代国际援助中的中国身影</p>
-        <p><a href="https://github.com/Nekobenzene/XGpre" rel="noopener">项目源码</a><br>案例材料来自公开报道，配图均标注来源与许可</p>
-      </div>
-      <details class="credits">
-        <summary>配图来源与许可</summary>
-        <ul>
-          <li>联合国大会厅：Basil D Soufi，CC BY-SA 3.0，Wikimedia Commons</li>
-          <li>中非合作论坛会场：Stephen Walli，CC BY-SA 2.0，Wikimedia Commons</li>
-          <li>和平方舟医院船：US Navy（Petty Officer 2nd Class Laurie Dexter），Public domain</li>
-          <li>孟加拉国接收国药疫苗：Press Information Department，Public domain</li>
-          <li>疫苗货运航班卸货：PNA（Avito C. Dalan），Public domain</li>
-          <li>马达加斯加稻田：ElyJean Rodin，CC BY-SA 4.0；Maky (Alex Dunkel)，CC BY-SA 3.0</li>
-          <li>中国维和军人授勋：MONUSCO Photos，CC BY-SA 2.0</li>
-          <li>中国维和工兵修路：Radio Okapi，CC BY 2.0</li>
-        </ul>
-        <p style="margin-top:10px">配图为资料照片，用于课程汇报的视觉说明，未指认图中人物与案例当事人为同一人。</p>
-      </details>
-    </div>
-  </footer>
-
-  <noscript>
-    <p style="padding:16px">本页面需要启用 JavaScript 才能在首页、理念与实践之间切换。</p>
-  </noscript>
-
-  <script>
-    'use strict';
-    (() => {
-      const views = {
-        home: document.getElementById('view-home'),
-        theory: document.getElementById('view-theory'),
-        practice: document.getElementById('view-practice')
-      };
-      const cases = [1, 2, 3].map(n => document.getElementById('case-' + n));
-      const navLinks = [...document.querySelectorAll('[data-nav]')];
-      const tabs = [...document.querySelectorAll('[data-tab]')];
-      const count = document.getElementById('case-count');
-      document.querySelector('.skip').addEventListener('click', event => {
-        event.preventDefault();
-        document.getElementById('main').focus();
-      });
-      const titles = {
-        home: '中国式援助的知行合一 · 新时代国际援助中的中国身影',
-        theory: '三个理念 · 中国式援助的知行合一',
-        'practice/1': '一针疫苗，跨越重洋 · 中国式援助的知行合一',
-        'practice/2': '稻穗印上纸币之后 · 中国式援助的知行合一',
-        'practice/3': '蓝盔下的小女孩 · 中国式援助的知行合一'
-      };
-
-      function parse() {
-        const raw = (location.hash || '#/').replace(/^#\/?/, '');
-        if (raw === 'theory') return { view: 'theory', caseNo: 0 };
-        if (raw.startsWith('practice')) {
-          const n = Number(raw.split('/')[1]);
-          return { view: 'practice', caseNo: [1, 2, 3].includes(n) ? n : 1 };
-        }
-        return { view: 'home', caseNo: 0 };
-      }
-
-      let first = true;
-      function render() {
-        const { view, caseNo } = parse();
-        document.body.dataset.view = view;
-        for (const [name, el] of Object.entries(views)) {
-          el.hidden = name !== view;
-        }
-        cases.forEach((el, i) => { el.hidden = view !== 'practice' || i + 1 !== caseNo; });
-
-        for (const link of navLinks) {
-          if (link.dataset.nav === view) link.setAttribute('aria-current', 'page');
-          else link.removeAttribute('aria-current');
-        }
-        for (const tab of tabs) {
-          if (view === 'practice' && Number(tab.dataset.tab) === caseNo) tab.setAttribute('aria-current', 'page');
-          else tab.removeAttribute('aria-current');
-        }
-        if (count) count.textContent = String(caseNo).padStart(2, '0') + ' / 03';
-
-        const key = view === 'practice' ? 'practice/' + caseNo : view;
-        document.title = titles[key] || titles.home;
-
-        if (!first) {
-          window.scrollTo(0, 0);
-          const heading = (view === 'practice' ? cases[caseNo - 1] : views[view]).querySelector('h1');
-          if (heading) {
-            heading.setAttribute('tabindex', '-1');
-            heading.focus({ preventScroll: true });
-          }
-        }
-        first = false;
-      }
-
-      window.addEventListener('hashchange', render);
-      render();
-    })();
-  </script>
-</body>
-</html>
+          <div class="case-grid reveal">
+           
