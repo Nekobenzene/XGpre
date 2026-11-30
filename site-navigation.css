@@ -1,33 +1,36 @@
 /* =========================================================================
-   中国式援助的知行合一 —— 深色抽象纹理 + 红白玻璃拟态
-   色板固定：#070707 / #ffffff / #d6d6d6 / #c8102e
+   中国式援助的知行合一 —— 米白微纹理 + 深色字 + 红白玻璃
+   色板：米白 #f4f1ea / 深字 #1a1a1a / 次字 #5a5750 / 强调红 #c8102e
    ========================================================================= */
 
 /* ---------- 0. 设计令牌 ---------- */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #070707;
-  --text: #ffffff;
-  --text-soft: #d6d6d6;
+  --bg: #f4f1ea;
+  --text: #1a1a1a;
+  --text-soft: #5a5750;
   --accent: #c8102e;
 
-  --line: rgba(255, 255, 255, 0.15);
-  --line-soft: rgba(255, 255, 255, 0.12);
-  --line-hover: rgba(255, 255, 255, 0.25);
+  /* 描边：浅底上用深色描边才能看清玻璃边界 */
+  --line: rgba(0, 0, 0, 0.10);
+  --line-soft: rgba(0, 0, 0, 0.08);
+  --line-hover: rgba(0, 0, 0, 0.22);
 
-  --glass: rgba(255, 255, 255, 0.08);
-  --glass-strong: rgba(255, 255, 255, 0.12);
-  --glass-nav: rgba(255, 255, 255, 0.06);
-  --glass-red: rgba(200, 16, 46, 0.18);
+  /* 玻璃：浅底上用更实的白玻璃，靠 blur 柔化背景纹理 */
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.72);
+  --glass-nav: rgba(255, 255, 255, 0.55);
+  --glass-red: rgba(200, 16, 46, 0.14);
 
   --blur: blur(6px);
   --blur-sm: blur(5px);
   --blur-nav: blur(4px);
 
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  --shadow-lift: 0 14px 36px rgba(0, 0, 0, 0.42);
-  --glow-red: 0 0 18px rgba(200, 16, 46, 0.08);
+  /* 阴影：浅底上减弱，避免发脏 */
+  --shadow: 0 8px 24px rgba(30, 25, 20, 0.08);
+  --shadow-lift: 0 14px 36px rgba(30, 25, 20, 0.14);
+  --glow-red: 0 0 18px rgba(200, 16, 46, 0.10);
 
   --r-card: 12px;
   --r-img: 8px;
@@ -44,16 +47,16 @@
   --project-nav-width: 1180px;
   --project-nav-gutter: clamp(16px, 4vw, 48px);
 
-  /* 背景层：随视图切换 */
   --bg-blur: 2px;
-  --bg-veil: rgba(7, 7, 7, 0.55);
+  --bg-veil: rgba(244, 241, 234, 0.05);
 }
 
-body[data-view="home"]     { --bg-blur: 2px;   --bg-veil: rgba(7, 7, 7, 0.55); }
-body[data-view="theory"]   { --bg-blur: 2.5px; --bg-veil: rgba(7, 7, 7, 0.66); }
-body[data-view="practice"] { --bg-blur: 2.5px; --bg-veil: rgba(7, 7, 7, 0.72); }
+/* 视图级背景遮罩：首页几乎不加，理念页与案例页逐层加淡米色遮罩 */
+body[data-view="home"]     { --bg-blur: 2px;   --bg-veil: rgba(244, 241, 234, 0.05); }
+body[data-view="theory"]   { --bg-blur: 2.5px; --bg-veil: rgba(244, 241, 234, 0.22); }
+body[data-view="practice"] { --bg-blur: 2.5px; --bg-veil: rgba(244, 241, 234, 0.32); }
 
-/* ---------- 1. 基础与背景层 ---------- */
+/* ---------- 1. 基础与米白微纹理背景 ---------- */
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -71,23 +74,49 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 深色抽象纹理：静态、不视差、不动态 */
+/* 米白微纹理：可选浅色纹理图优先，缺图时用极淡 CSS 横纹回退 */
 body::before {
   content: "";
   position: fixed;
-  inset: -12px;
+  inset: -16px;
   z-index: -2;
   pointer-events: none;
   background:
-    url("assets/bg-texture.jpg") center / cover no-repeat,
-    radial-gradient(1200px 800px at 16% -10%, rgba(255, 255, 255, 0.06), transparent 62%),
-    radial-gradient(1000px 700px at 88% 112%, rgba(200, 16, 46, 0.08), transparent 64%),
-    #0a0a0a;
-  filter: blur(var(--bg-blur)) saturate(0.92) brightness(0.88);
+    url("assets/bg-texture-light.jpg") center / cover no-repeat,
+    /* 低频宽横带 */
+    repeating-linear-gradient(
+      180deg,
+      rgba(80, 70, 55, 0.014) 0px,
+      rgba(80, 70, 55, 0.014) 1px,
+      transparent 1px,
+      transparent 140px
+    ),
+    /* 高频细横纹 */
+    repeating-linear-gradient(
+      180deg,
+      rgba(80, 70, 55, 0.008) 0px,
+      rgba(80, 70, 55, 0.008) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    /* 上亮下暖 */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      transparent 35%,
+      transparent 70%,
+      rgba(200, 16, 46, 0.025) 100%
+    ),
+    /* 左上主光源 */
+    radial-gradient(1100px 760px at 16% -8%, rgba(255, 255, 255, 0.65), transparent 60%),
+    /* 右下极淡红 */
+    radial-gradient(900px 640px at 88% 112%, rgba(200, 16, 46, 0.05), transparent 62%),
+    #f4f1ea;
+  filter: blur(var(--bg-blur)) saturate(0.92) brightness(1.01);
   transition: filter 400ms ease;
 }
 
-/* 暗色遮罩：首页 0.55，案例页 0.72 */
+/* 视图遮罩 */
 body::after {
   content: "";
   position: fixed;
@@ -146,7 +175,7 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
 }
 .skip:focus { transform: translateY(0); color: var(--bg); }
 
-/* ---------- 2. 顶部导航：薄横向玻璃条 ---------- */
+/* ---------- 2. 顶部导航：薄白玻璃条 ---------- */
 .project-header {
   position: sticky;
   top: 0;
@@ -195,7 +224,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   letter-spacing: 0.02em;
 }
 
-/* 中段与右段共用红色细下划线 */
 .project-sections {
   display: flex;
   align-items: center;
@@ -300,7 +328,7 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--text);
+  color: #ffffff;
   box-shadow: var(--shadow), var(--glow-red);
 }
 
@@ -371,7 +399,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   color: var(--text-soft);
 }
 
-/* 双面板：左右红白玻璃 */
 .cover-grid {
   position: relative;
   flex: 1;
@@ -396,13 +423,11 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
               box-shadow 0.24s ease, background-color 0.24s ease;
 }
 
-/* 知：白玻璃 */
 .panel--white {
   background: var(--glass);
   box-shadow: var(--shadow);
 }
 
-/* 行：红玻璃 */
 .panel--red {
   background: var(--glass-red);
   box-shadow: var(--shadow), var(--glow-red);
@@ -434,7 +459,7 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
 .panel-n {
   font-size: 0.8125rem;
   color: var(--text-soft);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .panel-k {
@@ -486,7 +511,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   color: var(--accent);
 }
 
-/* 中间红白玻璃节点 */
 .clasp {
   position: absolute;
   left: 50%;
@@ -521,7 +545,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   padding-block: 14px 16px;
   font-size: 0.75rem;
   color: var(--text-soft);
-  opacity: 0.85;
 }
 
 .cover-foot .inner {
@@ -595,7 +618,7 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   aspect-ratio: 3 / 2;
   object-fit: cover;
   border-radius: var(--r-img);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.30);
   animation: float-soft 6s ease-in-out infinite;
 }
 
@@ -604,7 +627,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   font-size: 0.6875rem;
   line-height: 1.65;
   color: var(--text-soft);
-  opacity: 0.85;
 }
 
 .concept h2 {
@@ -697,7 +719,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   font-family: var(--mono);
   font-size: 0.8125rem;
   color: var(--text-soft);
-  opacity: 0.85;
 }
 
 /* ---------- 8. 实践页：主图文玻璃容器 ---------- */
@@ -742,7 +763,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   color: var(--text);
 }
 
-/* 数据统计：后一层玻璃 */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -756,7 +776,7 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
 
 .stat {
   padding: 14px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.45);
   -webkit-backdrop-filter: var(--blur-sm);
   backdrop-filter: var(--blur-sm);
 }
@@ -783,7 +803,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   color: var(--text-soft);
 }
 
-/* 时间线 */
 .timeline {
   list-style: none;
   margin: 28px 0 0;
@@ -809,14 +828,13 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   color: var(--accent);
 }
 
-/* 现场反响：后一层玻璃 */
 .reaction {
   margin-top: 30px;
   padding: 18px 20px;
   border: 1px solid var(--line-soft);
   border-left: 2px solid var(--accent);
   border-radius: 0 var(--r-img) var(--r-img) 0;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.45);
   -webkit-backdrop-filter: var(--blur-sm);
   backdrop-filter: var(--blur-sm);
   box-shadow: var(--shadow);
@@ -835,7 +853,6 @@ main[id] { scroll-margin-top: var(--project-nav-height); }
   color: var(--text);
 }
 
-/* 引述 */
 blockquote {
   margin: 28px 0 0;
   padding-left: 20px;
@@ -856,7 +873,6 @@ blockquote cite {
   color: var(--text-soft);
 }
 
-/* 来源 */
 .sources {
   margin-top: 30px;
   padding-top: 16px;
@@ -917,7 +933,7 @@ blockquote cite {
   padding: 10px;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-card);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--glass);
   -webkit-backdrop-filter: var(--blur-sm);
   backdrop-filter: var(--blur-sm);
   box-shadow: var(--shadow);
@@ -934,7 +950,7 @@ blockquote cite {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--r-img);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.30);
 }
 
 .shot .frame img {
@@ -958,7 +974,6 @@ blockquote cite {
   margin-top: 2px;
   font-size: 0.6875rem;
   color: var(--text-soft);
-  opacity: 0.8;
 }
 
 .shot .credit a {
@@ -968,13 +983,11 @@ blockquote cite {
 }
 .shot .credit a:hover { color: var(--accent); }
 
-/* 图片呼吸浮动：6s，±4px */
 @keyframes float-soft {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-4px); }
 }
 
-/* 案例翻页 */
 .case-nav {
   display: flex;
   align-items: center;
@@ -995,7 +1008,7 @@ blockquote cite {
 .footer {
   border-top: 1px solid var(--line);
   padding-block: 30px 44px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.35);
   -webkit-backdrop-filter: var(--blur-nav);
   backdrop-filter: var(--blur-nav);
 }
@@ -1067,8 +1080,9 @@ blockquote cite {
     --blur: blur(3px);
     --blur-sm: blur(3px);
     --blur-nav: blur(3px);
-    --bg-blur: 1px;
   }
+
+  body[data-view] { --bg-blur: 1px; }
 
   .project-header-inner {
     grid-template-columns: 1fr auto;
