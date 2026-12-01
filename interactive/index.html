@@ -231,14 +231,14 @@
     <form id="connection" class="connection">
       <label for="access-code">演示口令</label>
       <div class="credentials">
-        <input id="access-code" type="password" minlength="12" maxlength="256" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="code-hint code-error" placeholder="输入演示口令">
+        <input id="access-code" type="password" minlength="12" maxlength="256" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="code-hint code-error">
         <button id="connect" class="control primary" type="submit">连接</button>
       </div>
-      <p id="code-hint" class="hint">口令由页面所有者提供。</p>
+      <p id="code-hint" class="hint">课堂演示口令由汇报者提供。</p>
       <p id="code-error" class="error" role="alert" hidden></p>
     </form>
     <section id="conversation" class="conversation" aria-label="对话记录" role="log" tabindex="0" aria-live="polite" aria-relevant="additions text">
-      <p id="empty" class="empty">输入事件名称、时间或地点，向 AI 提问。</p>
+      <p id="empty" class="empty">可按事件提问，也可接着追问。</p>
     </section>
     <form id="composer" class="composer">
       <div class="web-keywords" id="web-keywords-row" hidden>
