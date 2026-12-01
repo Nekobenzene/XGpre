@@ -1,0 +1,33 @@
+{
+  "images": [
+    {
+      "file": "suva-harbour.jpg",
+      "caption": "2015年斐济苏瓦港全景。图为“丝路方舟”赴斐济提供医疗服务的港口背景。",
+      "creator": "Matthias Süßen",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Suvahafenpano.jpg",
+      "version": "Wikimedia Commons 960px 展示版",
+      "width": 960,
+      "height": 254
+    },
+    {
+      "file": "suva-port-gate.jpg",
+      "caption": "2015年斐济苏瓦港南门，属于港口背景照片。",
+      "creator": "Matthias Süßen",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Port_of_Suva_MatthiasSuessen-8166.jpg",
+      "version": "Wikimedia Commons 下载版",
+      "width": 960,
+      "height": 640
+    }
+  ],
+  "references": [
+    {
+      "label": "查看报道配图｜医院船航次影像，部分照片为其他到访国",
+      "source_id": "S1",
+      "source_url": "http://www.mod.gov.cn/gfbw/jsxd/16458579.html"
+    }
+  ]
+}
